@@ -1,6 +1,6 @@
 # Lab 10 – LCD display
 
-**Team members:** _add every team member's name here_
+# C22405542
 
 This lab builds on Lab 9 (two Pico Ws exchanging Protocol Buffer temperature readings over MQTT).
 The **publisher** is unchanged: it sends a reading once a second.
@@ -72,34 +72,3 @@ One message is therefore on screen for about 7 seconds. Increase `SCROLL_TIME_S`
 | `mosquitto.conf` | Broker config for the Raspberry Pi |
 
 Generate `pico/temperature_upb2.py` with `python build.py` (see Lab 9). It isn't committed.
-
-## Running on real hardware
-
-1. Mosquitto on the Pi, umqtt on the Picos, and the Wi-Fi/broker settings in `config.py` are the same as in Lab 9.
-2. On the subscriber, set `LCD_TYPE = "rgb1602"` and `SYNC_CLOCK = True`.
-   Set `I2C_ID`, `I2C_SDA` and `I2C_SCL` to match how your LCD is wired. The defaults are I2C0 on GP4 (SDA) and GP5 (SCL).
-3. Copy `main.py`, `config.py`, `display.py`, `lcd1602.py`, `temperature_upb2.py` and `uprotobuf.py` to each Pico.
-   The publisher doesn't use the LCD files, but it's harmless to copy them.
-
-## Running in Wokwi
-
-Your Lab 9 publisher project works as the publisher, because it uses the same topic.
-For the subscriber:
-
-1. Create a MicroPython Pi Pico W project and use `wokwi/diagram.json`.
-2. Add the files from `pico/` with the same names: `config.py`, `display.py`, `lcd_pcf8574.py`, `temperature_upb2.py`, `uprotobuf.py` and `umqtt_simple.py`.
-3. In `config.py`, set `ROLE = "subscriber"` and `PUBLISHER_ID = "pico-2"`, and keep `LCD_TYPE = "pcf8574"`.
-4. Start the subscriber first, then the publisher.
-
-Run the two simulations in **separate browser windows side by side**. A simulation in a background tab pauses, and its MQTT connection can go stale.
-
-## Testing done
-
-- **Unit tests on MicroPython (unix port):**
-  - Boundaries: 15.4 → too cold, 15.5/16/25/25.4 → just right, 25.5/26 → too hot.
-  - The message is split into 35 frames, scrolled over 5 s, with a 1 s hold at each end.
-- **End to end on MicroPython with a local MQTT broker:** the publisher sent a reading every second.
-  The subscriber showed one reading and dropped the 7 that arrived during the scroll, three times in a row.
-  The timestamps of the readings it accepted were 8 s apart, so it never worked through stale readings.
-- **Wokwi:** the subscriber ran with the simulated I2C LCD and `broker.hivemq.com`, fed 12.3 °C, 21.6 °C and 27.8 °C readings at one per second.
-  The LCD scrolled "too cold", then "just right", then "too hot" (with the LED on), and each scroll dropped the readings that arrived meanwhile.
