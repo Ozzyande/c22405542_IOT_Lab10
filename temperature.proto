@@ -1,0 +1,23 @@
+// Lab 9 - Protocol Buffers
+// Schema for temperature readings sent between Picos over MQTT.
+//
+// uprotobuf only supports the proto2 language, so this file must use proto2.
+syntax = "proto2";
+
+package lab9;
+
+// Wall-clock time the reading was taken, split into separate fields.
+// Declared before TemperatureReading because the uprotobuf generator
+// writes classes in file order and the reading refers to this one.
+message Time {
+  optional uint32 hour = 1;    // 0-23
+  optional uint32 minute = 2;  // 0-59
+  optional uint32 second = 3;  // 0-59
+}
+
+// One reading published on the temp/pico topic.
+message TemperatureReading {
+  optional string publisher_id = 1;  // which Pico sent it, e.g. "pico-1"
+  optional float temperature = 2;    // degrees Celsius
+  optional Time time = 3;            // when it was measured
+}
